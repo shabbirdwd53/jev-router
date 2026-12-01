@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jev Router</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cobalt:#2B4BFF; --ink:#0B1020; --hi:#FFD23F; --coral:#FF6B5B; --green:#18B26B;
+  --bg:#F4F5FA; --card:#fff; --line:#E3E6F0; --muted:#5B6275; --soft:#EEF1FF;
+  --local:#18B26B; --fast:#2B4BFF; --frontier:#7A3BFF;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Inter Tight",system-ui,sans-serif}
+code,.mono{font-family:"JetBrains Mono",monospace}
+header{display:flex;align-items:center;gap:14px;padding:14px 24px;background:var(--ink);color:#fff;flex-wrap:wrap}
+.logo{font:800 26px "Bricolage Grotesque";letter-spacing:-.02em}
+.logo .tag{background:var(--hi);color:var(--ink);font:600 13px "JetBrains Mono";padding:3px 8px;border-radius:6px;margin-left:8px;vertical-align:middle}
+.sub{color:#AEB5CC;font-size:14px}
+.spacer{flex:1}
+.pill{font:600 12px "JetBrains Mono";padding:5px 10px;border-radius:999px;background:#1B2240;color:#fff}
+.pill.s1{background:var(--hi);color:var(--ink)}
+.pill.warn{background:var(--coral)}
+nav{display:flex;gap:4px;padding:0 24px;background:var(--ink);border-top:1px solid #1B2240}
+nav button{background:none;border:0;color:#AEB5CC;font:600 14px "Inter Tight";padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:#fff;border-color:var(--hi)}
+main{padding:20px 24px;max-width:1500px;margin:0 auto}
+.grid{display:grid;grid-template-columns:420px 1fr;gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{font:700 18px "Bricolage Grotesque";margin:0 0 10px}
+h3{font:700 12px "Inter Tight";margin:14px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+textarea,select{width:100%;font:14px "Inter Tight";padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:130px;resize:vertical}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:11px 16px;font:700 15px "Inter Tight";cursor:pointer;background:var(--cobalt);color:#fff}
+.btn.y{background:var(--hi);color:var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 12px "JetBrains Mono";padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.chip.local{border-color:#BDEBD5}.chip.fast{border-color:#C9D2FF}.chip.frontier{border-color:#D9C6FF}.chip.secret{border-color:#FFC9C2}
+.tierTag{display:inline-block;font:700 12px "JetBrains Mono";padding:3px 9px;border-radius:7px;color:#fff}
+.tierTag.local{background:var(--local)}.tierTag.fast{background:var(--fast)}.tierTag.frontier{background:var(--frontier)}
+.route{display:grid;grid-template-columns:170px 1fr 1fr;gap:18px;padding:16px;background:#FFFBEA;border:1px solid #F3E2A0;border-radius:14px}
+.ms{font:800 34px "Bricolage Grotesque";line-height:1}
+.ms small{display:block;font:600 12px "JetBrains Mono";color:var(--muted);margin-top:6px}
+.lane{display:grid;grid-template-columns:78px 1fr 44px;gap:8px;align-items:center;font:12.5px "JetBrains Mono";margin:5px 0}
+.lane .t{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.lane .t i{display:block;height:100%;border-radius:99px}
+.lane.pick span:first-child{font-weight:700}
+.lock{display:inline-flex;gap:6px;align-items:center;background:var(--ink);color:var(--hi);font:700 13px "JetBrains Mono";padding:5px 10px;border-radius:8px}
+.reason{font-size:13px;color:var(--muted);margin-top:8px}
+.attempt{background:#fff;border:1px solid var(--line);border-radius:14px;margin-top:12px;overflow:hidden}
+.attempt .hd{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.attempt .ans{padding:12px 14px;white-space:pre-wrap;font-size:14px;max-height:340px;overflow:auto}
+.verify{padding:10px 14px;background:var(--soft);font-size:13px;border-top:1px solid var(--line)}
+.bad{color:#B3261E;font-weight:700}.ok{color:#0C7A47;font-weight:700}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:130px}
+.stat b{display:block;font:800 26px "Bricolage Grotesque"}
+.stat span{font-size:12px;color:var(--muted)}
+.stat.big b{color:var(--cobalt)}
+.split{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--line);margin:6px 0 14px}
+.split i{display:block;height:100%}
+.tbl{width:100%;border-collapse:collapse;font:12.5px "JetBrains Mono"}
+.tbl td,.tbl th{padding:6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{color:var(--muted);font-weight:600}
+.hint{font-size:13px;color:var(--muted)}
+.hidden{display:none}
+.empty{color:var(--muted);text-align:center;padding:50px 10px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width: 960px){.grid,.cmp{grid-template-columns:1fr}.route{grid-template-columns:1fr}}
+.calls{background:#fff;border:2px solid var(--cobalt);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.calls .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px}
+.calls .st{border:2px solid #C9CFDF;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;line-height:1.3}
+.calls .st small{display:block;font-weight:500}
+.calls .st.jev{background:#FFF4CC;border-color:#FFD23F}.calls .st.llm{background:#E5F5F0;border-color:#0B8A6A}.calls .st.bad{background:#FFE3DF;border-color:#FF6B5B;color:inherit}
+.calls .tot{font-size:15px;font-weight:700}
+.cmp2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:1100px){.cmp2{grid-template-columns:1fr}}
+.cmp2 .route{grid-template-columns:1fr}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Jev Router<span class="tag">&lt;System 1 picks the brain/&gt;</span></div>
+  <div class="sub">Jev reads every prompt in milliseconds and sends it to the cheapest LLM that can answer it.</div>
+  <div class="spacer"></div>
+  <span class="pill s1" id="pEngine">router: …</span>
+  <span class="pill" id="pTiers">tiers: …</span>
+</header>
+<nav>
+  <button class="on" data-tab="play">Playground</button>
+  <button data-tab="batch">20 prompts, live</button>
+  <button data-tab="race">Router race: Jev vs LLM</button>
+</nav>
+
+<main>
+  <!-- PLAYGROUND -->
+  <section id="tab-play" class="grid">
+    <div class="card">
+      <h2>Ask anything a developer would</h2>
+      <textarea id="prompt" placeholder="Paste a prompt, or pick one below"></textarea>
+      <div class="row" style="margin-top:10px">
+        <select id="mode" style="width:auto">
+          <option value="auto">Auto: Jev routes</option>
+          <option value="local">Always Local</option>
+          <option value="fast">Always Fast</option>
+          <option value="frontier">Always Frontier</option>
+        </select>
+        <button class="btn" id="askBtn">▶ Ask</button>
+        <button class="btn y" id="cmpBtn">Compare: Frontier vs Auto</button>
+      </div>
+      <h3>Simple</h3><div class="chips" id="c-local"></div>
+      <h3>Everyday</h3><div class="chips" id="c-fast"></div>
+      <h3>Hard</h3><div class="chips" id="c-frontier"></div>
+      <h3>Contains secrets / personal data</h3><div class="chips" id="c-secret"></div>
+    </div>
+    <div id="out"><div class="empty">Pick a prompt. You'll see Jev's routing decision first, then the answer from the model it chose.</div></div>
+  </section>
+
+  <!-- BATCH -->
+  <section id="tab-batch" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><h2 style="margin:0">20 developer prompts through the router</h2>
+          <span class="hint">Real calls, real tokens, real latency. "All-Frontier" = the same token counts priced at the Frontier tier (estimate).</span></div>
+        <div class="row"><button class="btn y" id="batchBtn">▶ Run all 20</button><button class="btn ghost" id="batchStop">Stop</button></div>
+      </div>
+      <div class="stats" id="bStats"></div>
+      <div id="bSplit"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <table class="tbl"><thead><tr><th>#</th><th>prompt</th><th>should be</th><th>routed</th><th>answered by</th><th>router</th><th>LLM</th><th>cost</th></tr></thead><tbody id="bRows"></tbody></table>
+    </div>
+  </section>
+
+  <!-- RACE -->
+  <section id="tab-race" class="hidden">
+    <div class="card">
+      <h2>Same 20 prompts. Who should do the routing?</h2>
+      <p class="hint">Routing only, no answers. A router that takes seconds, defeats its own purpose. Prompts caught by the local secret check never reach the router, so they are not scored. Missed = sensitive prompts that got past the secret check and that the router did not flag.</p>
+      <div class="row"><button class="btn y" id="raceJev">Route with Jev</button><button class="btn" id="raceLlm">Route with local LLM</button></div>
+    </div>
+    <div class="cmp" style="margin-top:16px"><div id="raceA"></div><div id="raceB"></div></div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TIERS = ['local','fast','frontier'];
+const usd = v => v === 0 ? '$0' : v < 0.0001 ? '$' + v.toFixed(7) : '$' + v.toFixed(v < 0.01 ? 5 : 4);
+let info, samples = [];
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  ['play','batch','race'].forEach(t => $('#tab-'+t).classList.toggle('hidden', t !== b.dataset.tab));
+});
+
+async function init(){
+  info = await (await fetch('/api/info')).json();
+  samples = await (await fetch('/api/samples')).json();
+  const e = $('#pEngine');
+  if (info.engine === 'jev') e.textContent = 'System 1 router: Jev';
+  else { e.textContent = info.jevAvailable ? 'router: local LLM' : 'router: local LLM stand-in (no Jev key)'; e.className = 'pill ' + (info.jevAvailable ? '' : 'warn'); }
+  if (info.engine !== 'jev') $('#mode').options[0].textContent = 'Auto: local LLM stand-in routes';
+  $('#pTiers').textContent = TIERS.map(t => `${info.tiers[t].label}: ${info.tiers[t].model}${info.tiers[t].available?'':' ✗'}`).join('  ·  ');
+  for (const s of samples) {
+    const box = s.sensitive ? '#c-secret' : '#c-' + s.expected;
+    const b = document.createElement('button');
+    b.className = 'chip ' + (s.sensitive ? 'secret' : s.expected); b.textContent = s.id;
+    b.onclick = () => { $('#prompt').value = s.prompt; };
+    $(box).appendChild(b);
+  }
+}
+
+function lanes(sig, picked){
+  const p = sig.tierProbabilities || {};
+  return TIERS.map(t => {
+    const v = p[t];
+    return `<div class="lane ${t===picked?'pick':''}"><span>${t}</span><span class="t"><i style="width:${v===undefined?0:(v*100).toFixed(0)}%;background:var(--${t})"></i></span><span>${v===undefined?'–':(v*100).toFixed(0)+'%'}</span></div>`;
+  }).join('');
+}
+function meter(label, v, max, color){ return `<div class="lane"><span>${label}</span><span class="t"><i style="width:${(v/max*100).toFixed(0)}%;background:${color}"></i></span><span>${max===1?(v*100).toFixed(0)+'%':v.toFixed(1)}</span></div>`; }
+
+function routeCard(r){
+  const s = r.signals, d = r.decision;
+  if (r.secretFound) return `<div class="route" style="display:block"><span class="lock">🔒 stays local</span> <span class="reason">${esc(d.reason)}</span></div>`;
+  if (!s) return `<div class="route" style="display:block"><b>No routing.</b> <span class="reason">${esc(d.reason)}</span></div>`;
+  return `<div class="route">
+    <div><div class="ms">${s.latencyMs} ms<small>${esc(s.engine)}${s.inputTokens?' · '+s.inputTokens+' tok · Jev total '+usd(r.routerCostUsd):''}</small></div>
+      <div style="margin-top:10px"><span class="tierTag ${d.tier}">→ ${d.tier}</span></div>
+      ${d.privacyLock?'<div style="margin-top:8px"><span class="lock">🔒 privacy lock</span></div>':''}
+      ${d.cascade?'<div style="margin-top:8px"><span class="tierTag" style="background:var(--ink)">cascade + verify</span></div>':''}</div>
+    <div><b style="font-size:13px">tier</b> <span class="hint">conf ${s.tierConfidence.toFixed(2)}${s.selfReported?' (self-reported)':''}</span>${lanes(s, d.tier)}</div>
+    <div><b style="font-size:13px">signals</b>
+      ${meter('difficulty', s.difficulty, 3, 'var(--cobalt)')}
+      ${meter('sensitive', s.sensitive, 1, 'var(--coral)')}
+      <div class="lane"><span>task</span><span class="mono">${esc(s.task)}</span><span></span></div>
+    </div>
+    <div class="reason" style="grid-column:1/-1">Policy: ${esc(d.reason)}</div></div>`;
+}
+// ---------- which calls were really made
+const standIn = e => String(e).startsWith('llm:');
+const who = e => standIn(e) ? 'Local LLM stand-in' : 'Jev';
+const secs = ms => ms < 1000 ? ms + ' ms' : (ms/1000).toFixed(1) + ' s';
+function callsCard(r){
+  const steps = []; let jev = 0, stand = 0, llm = 0;
+  const step = (cls, name, sub) => steps.push(`<span class="st ${cls}">${esc(name)}<small>${esc(sub)}</small></span>`);
+  const router = (x, what, sub) => {
+    if (standIn(x.engine)) stand++; else jev++;
+    const cost = standIn(x.engine) ? '$0' : x.inputTokens == null ? 'cost unknown' : usd(x.inputTokens * info.jevInputPrice / 1e6);
+    step(standIn(x.engine) ? 'llm' : 'jev', `${standIn(x.engine) ? 'Stand-in' : 'Jev'} ${what}`, `${sub} · ${secs(x.latencyMs)} · ${cost}`);
+  };
+  step(r.secretFound ? 'bad' : '', 'SecretGuard', r.secretFound ? 'found: ' + r.secretFound : 'clean · Java');
+  if (r.signals) {
+    router(r.signals, 'route', `${r.signals.tier} ${r.signals.tierConfidence.toFixed(2)}`);
+    const d = r.decision;
+    step('', 'RoutePolicy', (d.privacyLock ? 'privacy lock' : d.cascade ? 'unsure: verify' : 'tier: ' + d.tier) + ' · Java');
+  }
+  for (const a of r.attempts) {
+    llm++;
+    step(a.error ? 'bad' : 'llm', a.model, a.error ? 'failed · ' + secs(a.latencyMs) : `${secs(a.latencyMs)} · ${usd(a.costUsd)}`);
+    if (a.verify) router(a.verify, 'verify', a.accepted ? 'good' : 'weak');
+  }
+  return `<div class="calls"><b>Calls made</b><div class="flow">${steps.join('<span>→</span>')}</div>
+    <div class="tot">Jev calls: ${jev} &nbsp;·&nbsp; LLM answer calls: ${llm}${stand ? ` &nbsp;·&nbsp; Stand-in router calls: ${stand}` : ''}</div></div>`;
+}
+function attemptCard(a, i, n){
+  let h = `<div class="attempt"><div class="hd"><span class="tierTag ${a.tier}">${a.tier}</span><code>${esc(a.model)}</code>
+    <span class="hint">${(a.latencyMs/1000).toFixed(1)} s · ${a.inputTokens} in / ${a.outputTokens} out · <b>${usd(a.costUsd)}</b></span>
+    ${n>1 && i===0 ? '<span class="bad">rejected, escalated ↑</span>' : ''}</div>`;
+  h += a.error ? `<div class="ans bad">${esc(a.error)}</div>` : `<div class="ans">${esc(a.answer)}</div>`;
+  if (a.verify) h += `<div class="verify">✔ ${who(a.verify.engine)} checked this answer in <b>${a.verify.latencyMs} ms</b>: p(answered)=<b>${a.verify.answered.toFixed(2)}</b>, quality ${a.verify.quality.toFixed(1)}/3 → <span class="${a.accepted?'ok':'bad'}">${a.accepted?'accepted':'too weak'}</span></div>`;
+  return h + '</div>';
+}
+
+async function ask(prompt, mode){
+  const r = await fetch('/api/ask', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({prompt, mode})});
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+$('#askBtn').onclick = async () => {
+  const p = $('#prompt').value.trim(); if (!p) return;
+  busy(true);
+  $('#out').innerHTML = '<div class="card">⚡ routing…</div>';
+  try {
+    const r = await ask(p, $('#mode').value);
+    const saved = r.allFrontierEstimateUsd > 0 ? (1 - (r.costUsd + r.routerCostUsd) / r.allFrontierEstimateUsd) * 100 : 0;
+    $('#out').innerHTML = callsCard(r) + routeCard(r) + r.attempts.map((a,i) => attemptCard(a, i, r.attempts.length)).join('') +
+      `<div class="stats"><div class="stat"><b>${usd(r.costUsd + r.routerCostUsd)}</b><span>this request</span></div>
+       <div class="stat"><b>${usd(r.allFrontierEstimateUsd)}</b><span>if Frontier answered (est.)</span></div>
+       <div class="stat big"><b>${saved.toFixed(0)}%</b><span>saved</span></div>
+       <div class="stat"><b>${(r.totalMs/1000).toFixed(1)} s</b><span>end to end</span></div></div>`;
+  } catch (e) { $('#out').innerHTML = `<div class="card bad">${esc(e.message)}</div>`; }
+  busy(false);
+};
+
+const busy = on => ['#askBtn','#cmpBtn'].forEach(x => $(x).disabled = on);
+const total = r => r.costUsd + r.routerCostUsd;
+
+// Same prompt twice, one after the other so the timings do not affect each other. Both are real calls.
+$('#cmpBtn').onclick = async () => {
+  const p = $('#prompt').value.trim(); if (!p) return;
+  busy(true);
+  const col = (title, r) => `<div><h2>${title}</h2>` + (r ? callsCard(r) + routeCard(r) +
+    `<div class="stats"><div class="stat"><b>${usd(total(r))}</b><span>real cost</span></div><div class="stat"><b>${secs(r.totalMs)}</b><span>end to end</span></div></div>` +
+    r.attempts.map((a,i) => attemptCard(a, i, r.attempts.length)).join('') : '<div class="card">waiting…</div>') + '</div>';
+  const show = (f, a, head) => $('#out').innerHTML = `<div class="card" style="margin-bottom:16px">${head}</div><div class="cmp2">${col('Always Frontier', f)}${col('Auto', a)}</div>`;
+  try {
+    show(null, null, 'Running Always Frontier…');
+    const f = await ask(p, 'frontier');
+    show(f, null, 'Running Auto…');
+    const a = await ask(p, 'auto');
+    const bad = r => r.attempts[r.attempts.length-1].error;
+    let head;
+    if (bad(f) || bad(a)) head = 'A model call failed, so there is no comparison.';
+    else if (f.secretFound) head = '🔒 Secret found. Both runs stayed on the local model, even Always Frontier.';
+    else if (f.finalTier !== 'frontier') head = 'The Frontier model is not available (ANTHROPIC_API_KEY), so there is no comparison.';
+    else {
+      const diff = (1 - total(a) / total(f)) * 100;
+      head = `<b style="font-size:24px">${diff >= 0 ? diff.toFixed(0) + '% cheaper' : (-diff).toFixed(0) + '% more expensive'} with Auto</b>
+        <div class="hint">${usd(total(f))} vs ${usd(total(a))}. Both are real calls, not the estimate. Check the answers below before calling it a win.</div>`;
+    }
+    show(f, a, head);
+  } catch (e) { $('#out').innerHTML = `<div class="card bad">${esc(e.message)}</div>`; }
+  busy(false);
+};
+
+// ---------- batch
+let stop = false;
+$('#batchStop').onclick = () => stop = true;
+$('#batchBtn').onclick = async () => {
+  stop = false; $('#batchBtn').disabled = true; $('#bRows').innerHTML = '';
+  const acc = {n:0, cost:0, frontier:0, routerMs:[], tiers:{local:0,fast:0,frontier:0}, locks:0, right:0, cascades:0, escalations:0};
+  for (const [i, s] of samples.entries()) {
+    if (stop) break;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i+1}</td><td>${esc(s.id)}${s.sensitive?' 🔑':''}</td><td><span class="tierTag ${s.expected}">${s.expected}</span></td><td colspan="5" class="hint">running…</td>`;
+    $('#bRows').appendChild(tr);
+    try {
+      const r = await ask(s.prompt, 'auto');
+      acc.n++; acc.cost += r.costUsd + r.routerCostUsd; acc.frontier += r.allFrontierEstimateUsd;
+      if (r.signals) acc.routerMs.push(r.signals.latencyMs);
+      acc.tiers[r.finalTier]++; if (r.decision.privacyLock) acc.locks++;
+      if (r.decision.tier === s.expected) acc.right++;
+      if (r.decision.cascade) acc.cascades++; if (r.attempts.length > 1) acc.escalations++;
+      const llmMs = r.attempts.reduce((a,b)=>a+b.latencyMs,0);
+      tr.innerHTML = `<td>${i+1}</td><td>${esc(s.id)}${s.sensitive?' 🔑':''}</td><td><span class="tierTag ${s.expected}">${s.expected}</span></td>
+        <td><span class="tierTag ${r.decision.tier}">${r.decision.tier}</span>${r.decision.privacyLock?' 🔒':''}${r.decision.cascade?' ↺':''} ${r.decision.tier===s.expected?'<span class="ok">✓</span>':'<span class="bad">✗</span>'}</td>
+        <td><span class="tierTag ${r.finalTier}">${r.finalTier}</span>${r.attempts.length>1?' ↑':''}</td>
+        <td>${r.signals ? r.signals.latencyMs+' ms' : '–'}</td><td>${(llmMs/1000).toFixed(1)} s</td><td>${usd(r.costUsd + r.routerCostUsd)}</td>`;
+    } catch (e) { tr.innerHTML = `<td>${i+1}</td><td>${esc(s.id)}</td><td colspan="6" class="bad">${esc(e.message)}</td>`; }
+    renderBatch(acc);
+  }
+  $('#batchBtn').disabled = false;
+};
+function renderBatch(a){
+  const saved = a.frontier > 0 ? (1 - a.cost / a.frontier) * 100 : 0;
+  const avg = a.routerMs.length ? Math.round(a.routerMs.reduce((x,y)=>x+y,0) / a.routerMs.length) : 0;
+  $('#bStats').innerHTML = `
+    <div class="stat"><b>${a.n}</b><span>prompts</span></div>
+    <div class="stat"><b>${usd(a.cost)}</b><span>actually spent</span></div>
+    <div class="stat"><b>${usd(a.frontier)}</b><span>All-Frontier (est.)</span></div>
+    <div class="stat big"><b>${saved.toFixed(0)}%</b><span>saved</span></div>
+    <div class="stat"><b>${avg} ms</b><span>avg router decision</span></div>
+    <div class="stat"><b>${a.right}/${a.n}</b><span>routed as labelled</span></div>
+    <div class="stat"><b>${a.locks}</b><span>🔒 kept local</span></div>
+    <div class="stat"><b>${a.cascades} / ${a.escalations}</b><span>cascades / escalated</span></div>`;
+  const tot = a.n || 1;
+  $('#bSplit').innerHTML = `<div class="split">${TIERS.map(t=>`<i style="width:${a.tiers[t]/tot*100}%;background:var(--${t})"></i>`).join('')}</div>
+    <div class="row">${TIERS.map(t=>`<span class="tierTag ${t}">${t} ${a.tiers[t]}</span>`).join('')}</div>`;
+}
+
+// ---------- race
+async function race(engine, slot){
+  slot.innerHTML = `<div class="card">Routing 20 prompts with ${engine}…</div>`;
+  const rows = []; let ms = [], right = 0, leaks = 0, errors = 0, guarded = 0;
+  for (const s of samples) {
+    try {
+      const r = await fetch('/api/route', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({prompt: s.prompt, engine})});
+      if (!r.ok) throw new Error(await r.text());
+      const sig = await r.json();
+      if (sig.engine === 'secret-guard') { guarded++; rows.push({s, guard:true}); draw(); continue; }
+      const tier = sig.sensitive > 0.5 ? 'local' : sig.tier;
+      const ok = tier === s.expected; if (ok) right++;
+      if (s.sensitive && sig.sensitive <= 0.5) leaks++;
+      ms.push(sig.latencyMs); rows.push({s, sig, tier, ok});
+    } catch (e) { errors++; rows.push({s, err: e.message}); }
+    draw();
+  }
+  function draw(){
+    const sorted = [...ms].sort((a,b)=>a-b); const p = q => sorted.length ? sorted[Math.min(sorted.length-1, Math.ceil(q*sorted.length)-1)] : 0;
+    slot.innerHTML = `<div class="card"><h2>${engine==='jev'?'System 1 · Jev':'Local LLM as router'}</h2>
+      <div class="stats"><div class="stat"><b>${right}/${rows.length - guarded}</b><span>routed as labelled</span></div>
+      <div class="stat"><b>${p(.5)} ms</b><span>p50</span></div><div class="stat"><b>${p(.95)} ms</b><span>p95</span></div>
+      <div class="stat"><b class="${leaks?'bad':''}">${leaks}</b><span>secrets missed</span></div>
+      <div class="stat"><b>${guarded}</b><span>🔒 caught locally, not sent</span></div>
+      <div class="stat"><b>${errors}</b><span>errors</span></div></div>
+      <table class="tbl"><tr><th>prompt</th><th>label</th><th>routed</th><th>conf</th><th>ms</th></tr>
+      ${rows.map(x => x.guard ? `<tr><td>${esc(x.s.id)}</td><td>${x.s.expected}</td><td colspan="3">🔒 secret check, router not called</td></tr>` : x.err ? `<tr><td>${esc(x.s.id)}</td><td colspan="4" class="bad">${esc(x.err)}</td></tr>` :
+        `<tr><td>${esc(x.s.id)}</td><td>${x.s.expected}</td><td class="${x.ok?'ok':'bad'}">${x.tier}${x.sig.sensitive>0.5?' 🔒':''}</td><td>${x.sig.tierConfidence.toFixed(2)}</td><td>${x.sig.latencyMs}</td></tr>`).join('')}
+      </table></div>`;
+  }
+}
+$('#raceJev').onclick = () => race('jev', $('#raceA'));
+$('#raceLlm').onclick = () => race('llm', $('#raceB'));
+
+init();
+</script>
+</body>
+</html>

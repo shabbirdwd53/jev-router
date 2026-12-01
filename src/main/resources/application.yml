@@ -1,0 +1,65 @@
+spring:
+  application:
+    name: jev-router
+  threads:
+    virtual:
+      enabled: true
+  ai:
+    model:
+      # Auto-configured model = the LOCAL tier (free, private, on this laptop).
+      # The two Claude tiers are built in FleetConfig.
+      chat: ollama
+      embedding: none
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none
+    retry:
+      max-attempts: 2
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        model: ${LOCAL_MODEL:qwen3.5:9b}
+        temperature: 0.2
+        num-ctx: 8192
+        think: false
+
+router:
+  # Who reads each prompt and picks the tier:
+  #   jev = TypeSafe Jev (needs TYPESAFE_API_KEY)
+  #   llm = the local model answers the same questions (the "before" picture)
+  # engine=jev without a key falls back to llm, and the UI header says so.
+  engine: ${ROUTER_ENGINE:jev}
+  jev:
+    base-url: ${TYPESAFE_BASE_URL:https://api.typesafe.ai}
+    api-key: ${TYPESAFE_API_KEY:}
+    model: ${JEV_MODEL:jev-latest}
+    # USD per 1M input tokens (output is free). TypeSafe's published price.
+    input-price: 0.042
+  policy:
+    # Below this tier confidence, take the cheaper of the top two tiers and verify the answer.
+    cascade-below: ${ROUTER_CASCADE_BELOW:0.6}
+    # p(sensitive) above which the prompt is not sent to Claude (SecretGuard runs earlier, before Jev).
+    privacy-lock: 0.5
+    # p(answered well) below which a cascaded answer is escalated one tier up.
+    verify-pass: 0.5
+  tiers:
+    local:
+      label: Local
+      model: ${LOCAL_MODEL:qwen3.5:9b}
+      input-price: 0
+      output-price: 0
+    fast:
+      label: Fast
+      model: ${FAST_MODEL:claude-haiku-5-5}
+      input-price: 0.10
+      output-price: 0.50
+    frontier:
+      label: Frontier
+      model: ${FRONTIER_MODEL:claude-opus-5-5}
+      input-price: 4.00
+      output-price: 20.00
+
+server:
+  port: ${PORT:8086}
